@@ -19,6 +19,12 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
 
+if __package__:
+    from .criteo_click_sample import list_candidate_files, load_criteo_click_sample, read_one_file
+else:
+    from criteo_click_sample import list_candidate_files, load_criteo_click_sample, read_one_file
+
+
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
 OUTPUTS = ROOT / "outputs"
@@ -31,60 +37,6 @@ def safe_ohe():
         return OneHotEncoder(handle_unknown="ignore", max_categories=80, min_frequency=5, sparse_output=True)
     except TypeError:
         return OneHotEncoder(handle_unknown="ignore", sparse=True)
-
-
-def list_candidate_files(data_dir):
-    root = Path(data_dir)
-    files = []
-    for pattern in ["*.parquet", "*.csv", "*.tsv", "*.txt", "*.gz"]:
-        files.extend(root.rglob(pattern))
-    files = [p for p in files if p.is_file()]
-    if not files:
-        raise FileNotFoundError(f"No Criteo click-log sample files found under {root}")
-    return sorted(files)
-
-
-def read_one_file(path):
-    path = Path(path)
-    if path.suffix.lower() == ".parquet":
-        return pd.read_parquet(path)
-
-    try:
-        df = pd.read_csv(path)
-        if df.shape[1] <= 2:
-            raise ValueError("Likely not comma-separated.")
-        return df
-    except Exception:
-        df = pd.read_csv(path, sep="\t", header=None)
-
-    if df.shape[1] == 40:
-        df.columns = ["label"] + [f"I{i}" for i in range(1, 14)] + [f"C{i}" for i in range(1, 27)]
-    else:
-        df.columns = [f"col_{i}" for i in range(df.shape[1])]
-        df = df.rename(columns={"col_0": "label"})
-    return df
-
-
-def load_criteo_click_sample(data_dir, max_rows=250000, max_files=6):
-    files = list_candidate_files(data_dir)
-    parts = []
-    rows = 0
-
-    for file in files[:max_files]:
-        print(f"Reading: {file}")
-        df = read_one_file(file)
-        if len(df) == 0:
-            continue
-        parts.append(df)
-        rows += len(df)
-        if rows >= max_rows:
-            break
-
-    if not parts:
-        raise ValueError("No readable rows loaded from Criteo click-log sample files.")
-
-    out = pd.concat(parts, ignore_index=True).head(max_rows).copy()
-    return out, files[:max_files]
 
 
 def detect_target(df):
