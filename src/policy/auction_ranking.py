@@ -1,4 +1,3 @@
-import numpy as np
 import pandas as pd
 
 
@@ -8,8 +7,7 @@ def add_policy_scores(df):
     out["score_raw"] = out["bid"] * out.get("pctr_raw", out.get("true_pctr", 0.05))
     out["score_eb"] = out["bid"] * out.get("pctr_eb", out.get("pctr_raw", 0.05))
     out["score_reliability"] = (
-        out["bid"]
-        * out.get("pctr_eb", out.get("pctr_raw", 0.05))
+        out["score_eb"]
         * (0.5 + out.get("true_pcvr", out.get("conversion", 0.02)))
         * (0.3 + out["relevance"])
         * out.get("eb_uncertainty_penalty", 1.0)
