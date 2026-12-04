@@ -46,31 +46,32 @@ def dcg(labels):
     return float(np.sum(gains * discounts))
 
 
-def ndcg_at_k(labels, scores, k=10):
-    labels = np.asarray(labels)
-    scores = np.asarray(scores)
-    order = np.argsort(scores)[::-1][:k]
-    ranked = labels[order]
-    ideal = np.sort(labels)[::-1][:k]
-    denom = dcg(ideal)
+def _ranked_labels(labels, scores, k):
+    return np.asarray(labels)[np.argsort(scores)[::-1][:k]]
+
+
+def _ndcg(labels, ranked, k):
+    denom = dcg(np.sort(labels)[::-1][:k])
     return 0.0 if denom == 0 else dcg(ranked) / denom
 
 
+def _recall(labels, ranked):
+    total = np.count_nonzero(np.asarray(labels) > 0)
+    return float(np.count_nonzero(ranked > 0) / total) if total else 0.0
+
+
+def ndcg_at_k(labels, scores, k=10):
+    return _ndcg(labels, _ranked_labels(labels, scores, k), k)
+
+
 def recall_at_k(labels, scores, k=10):
-    labels = np.asarray(labels)
-    scores = np.asarray(scores)
-    total_relevant = np.sum(labels > 0)
-    if total_relevant == 0:
+    if not np.any(np.asarray(labels) > 0):
         return 0.0
-    order = np.argsort(scores)[::-1][:k]
-    return float(np.sum(labels[order] > 0) / total_relevant)
+    return _recall(labels, _ranked_labels(labels, scores, k))
 
 
 def precision_at_k(labels, scores, k=10):
-    labels = np.asarray(labels)
-    scores = np.asarray(scores)
-    order = np.argsort(scores)[::-1][:k]
-    return float(np.mean(labels[order] > 0))
+    return float(np.mean(_ranked_labels(labels, scores, k) > 0))
 
 
 def token_jaccard(a, b):
@@ -184,13 +185,14 @@ def evaluate_by_query(df, score_col):
             continue
         labels = g["label_num"].values
         scores = g[score_col].values
+        ranked = _ranked_labels(labels, scores, 10)
         top = g.sort_values(score_col, ascending=False).head(10)
         rows.append({
             "query_id": str(qid),
             "n": int(len(g)),
-            "ndcg_at_10": ndcg_at_k(labels, scores, 10),
-            "recall_at_10": recall_at_k(labels, scores, 10),
-            "precision_at_10": precision_at_k(labels, scores, 10),
+            "ndcg_at_10": _ndcg(labels, ranked, 10),
+            "recall_at_10": _recall(labels, ranked),
+            "precision_at_10": float(np.mean(ranked > 0)),
             "high_rank_irrelevant_rate": float((top["label_num"] == 0).mean()),
         })
     return pd.DataFrame(rows)
