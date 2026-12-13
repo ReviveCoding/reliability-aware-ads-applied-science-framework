@@ -2,10 +2,15 @@ from sklearn.model_selection import train_test_split
 
 
 def temporal_split(df, time_col="timestamp", train_frac=0.6, val_frac=0.2):
-    df = df.sort_values(time_col).reset_index(drop=True)
-    n = len(df)
-    n_train = int(n * train_frac)
-    n_val = int(n * val_frac)
+    if df[time_col].isna().any() or not 0 < train_frac < train_frac + val_frac < 1:
+        raise ValueError("invalid timestamp or split fractions")
+    df = df.sort_values(time_col, kind="stable").reset_index(drop=True)
+    starts = df.index[~df[time_col].duplicated()]
+    if len(starts) < 3:
+        raise ValueError("three distinct timestamps required")
+    n_train = min(starts[1:-1], key=lambda i: abs(i - len(df) * train_frac))
+    end = min(starts[starts > n_train], key=lambda i: abs(i - len(df) * (train_frac + val_frac)))
+    n_val = end - n_train
     train = df.iloc[:n_train].copy()
     val = df.iloc[n_train:n_train+n_val].copy()
     test = df.iloc[n_train+n_val:].copy()
