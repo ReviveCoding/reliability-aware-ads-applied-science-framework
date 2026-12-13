@@ -36,6 +36,17 @@ python scripts/run_pipeline.py --mode smoke --track all
 python -m pytest tests -q
 ```
 
+## Synthetic CTR observation times
+
+The synthetic track replays impressions in time order. Each prediction uses only
+earlier buckets, including feedback already available during validation or testing.
+Equal timestamps stay together at split boundaries. Category estimates fall back to
+the prior global click rate or 0.05 without history. The lifecycle count scale
+saturates at 100 prior impressions. Clicks and synthetic conversions are observed
+at the end of a bucket. A supplied `conversion_timestamp` or `conversion_delay`
+defers confirmation, and missing confirmations remain pending. The smoke outputs
+were regenerated after this change. Separate Criteo runs use their own features.
+
 ## Release qualification safeguards
 
 The offline PASS decision requires finite, valid empirical-Bayes calibration ECE,
