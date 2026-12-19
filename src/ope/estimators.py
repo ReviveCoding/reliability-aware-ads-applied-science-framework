@@ -70,7 +70,10 @@ def cross_fitted_dr(rewards, actions, pscore, policy_probs, action_values, featu
         X_train = np.stack([np.asarray(feature_builder(np.array([i]), actions[i]))[0] for i in train])
         fitted = clone(model).fit(X_train, rewards[train])
         for j, action in enumerate(action_values):
-            q = np.clip(fitted.predict(feature_builder(test, action)), 0, 1)
+            prediction = np.asarray(fitted.predict(feature_builder(test, action)), dtype=float)
+            if prediction.shape != (len(test),) or not np.isfinite(prediction).all():
+                raise ValueError("Expected one finite reward prediction per evaluation row")
+            q = np.clip(prediction, 0, 1)
             q_eval[test] += probs[test, j] * q
             match = actions[test] == action
             q_logged[test[match]] = q[match]
