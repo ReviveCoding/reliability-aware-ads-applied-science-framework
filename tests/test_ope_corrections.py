@@ -166,3 +166,22 @@ def test_summary_withdraws_legacy_ope_estimates_but_accepts_corrected_provenance
     assert 'DR value=0.91' not in legacy['primary_result']
     corrected = one_line_summary('open_bandit_ope', {**metrics, 'estimator_version': 'crossfit-action-integrated-v1'})
     assert 'DR value=0.91' in corrected['primary_result']
+
+@pytest.mark.parametrize("bad_prediction", [np.nan, np.inf, "column"])
+def test_dr_rejects_nonfinite_or_misaligned_nuisance_predictions(bad_prediction):
+    class InvalidModel(RegressorMixin, BaseEstimator):
+        def fit(self, X, y):
+            return self
+
+        def predict(self, X):
+            if bad_prediction == "column":
+                return np.zeros((len(X), 1))
+            return np.full(len(X), bad_prediction)
+
+    def features(rows, action):
+        return np.column_stack([rows, np.full(len(rows), action)])
+
+    with pytest.raises(ValueError, match="one finite reward prediction"):
+        cross_fitted_dr(np.ones(8), np.tile([2, 7], 4), np.full(8, .5),
+                        np.full((8, 2), .5), [2, 7], features,
+                        n_splits=2, model=InvalidModel())
