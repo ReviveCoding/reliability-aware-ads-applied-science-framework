@@ -10,13 +10,13 @@
     "policy": "score_reliability",
     "selected_impressions": 24,
     "clicks": 4,
-    "conversions": 1,
-    "expected_clicks": 2.978791402069681,
-    "revenue": 12.515132902603781,
-    "spend_proxy": 68.88523656238006,
-    "iroas_proxy": 0.181680916363995,
-    "advertiser_concentration_top1": 0.25,
+    "conversions": 0,
+    "expected_clicks": 2.648772900225905,
+    "revenue": 0.0,
+    "spend_proxy": 78.6263417796028,
+    "iroas_proxy": 0.0,
+    "advertiser_concentration_top1": 0.16666666666666666,
     "long_tail_exposure": 0.375,
-    "false_high_rank_irrelevant_rate": 0.041666666666666664
+    "false_high_rank_irrelevant_rate": 0.125
   }
 }
