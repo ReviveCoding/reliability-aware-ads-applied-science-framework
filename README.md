@@ -171,4 +171,6 @@ A pinned upstream Open Bandit 10,000-row sample reproduced the historical metric
 
 See [correction audit and reproduction steps](reports/ope_correction_audit.md), [corrected public metrics](outputs/open_bandit_ope_metrics_corrected.json), and [corrected public report](reports/open_bandit_ope_corrected_report.md). Synthetic correctness tests and the synthetic integration smoke run are separate from public-data evidence. DeepFM and ESCI results were not changed or revalidated by this focused OPE correction.
 
-[Technical report](TECHNICAL_REPORT.md)
+## Technical report
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)

@@ -1,0 +1,199 @@
+% Build with pdfLaTeX. All tables and references are embedded.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier,geometry,booktabs,tabularx,xcolor,graphicx,hyperref}
+\geometry{top=1.08in,bottom=1.02in,left=1.04in,right=1.04in,headheight=16pt,headsep=23pt,footskip=34pt}
+\definecolor{Ink}{HTML}{162F46}
+\definecolor{Teal}{HTML}{006E68}
+\definecolor{Mist}{HTML}{EDF5F3}
+\definecolor{Muted}{HTML}{455D6A}
+\hypersetup{pdftitle={Which advertising decisions improve on public benchmarks?},pdfauthor={Jinwoo Bae},colorlinks=true,urlcolor=Teal,linkcolor=Teal,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
+\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\mathline}[1]{\par\begingroup
+\setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
+\colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
+\newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize reliability-aware-ads-applied-science-framework}}
+\def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\begin{document}
+\color{Ink}
+\linespread{1.075}\selectfont
+
+
+\pdfbookmark[0]{Which advertising decisions improve on public benchmarks?}{opening}
+
+\kicker{01\quad RESEARCH QUESTION}
+
+{\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Which advertising decisions improve on public benchmarks?\par}
+
+{\small\sffamily Jinwoo Bae\quad\textcolor{Muted}{25 December 2026}\par}
+
+\textcolor{Teal}{\rule{\linewidth}{.9pt}}
+
+The experiments separate click prediction, relevance ranking, incremental response and policy evaluation. The same model can order clicks well and still lack evidence for changing who receives an intervention. Each comparison below uses a reference from its own data split.
+
+\sub{Main finding}
+
+The logged recommendation comparison has about 343 effective observations from 10,000 rows under the weight diagnostic. A click or search improvement cannot remedy sparse support for evaluating an action policy.
+
+\sub{Click prediction and search relevance}
+
+The click model combines the predictions of a logistic reference and a factorization network. The ranking experiment changes the candidate set and orders results by expected gain. Validation determines the model blend. The held-out data measure probability error and rank quality using each benchmark's labels.
+
+\medskip
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Study scope \\
+\midrule
+Frozen models and allocation policies & Prediction, rank and marginal reward & Four tasks \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/reliability-aware-ads-applied-science-framework/tree/1ddd4b856a5b0d1e8827a156798edc4e17381d4c}{\texttt{1ddd4b856a5b}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
+\normalsize
+
+\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+\begingroup 
+
+\sub{Click and search results}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40546\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.19209\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.19209\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.21035\dimexpr\linewidth-27pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Evaluation & \bfseries\color{Teal} Reference & \bfseries\color{Teal} Candidate & \bfseries\color{Teal} Change \\
+\midrule
+Criteo click ROC-AUC & 0.7205 & 0.7216 & +0.0011 \\
+Criteo click log loss & 0.12940 & 0.12917 & \ensuremath{-}0.00023 \\
+Criteo click ECE & 0.00351 & 0.00212 & \ensuremath{-}0.00139 \\
+ESCI v2 NDCG@10 & 0.6498 & 0.6761 & +0.0263 \\
+ESCI v2 recall@10 & 0.5727 & 0.5742 & +0.0015 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The validation-selected logistic plus DeepFM ensemble reduced calibration error by 39.6\% versus logistic regression. Residual logit correction reached 0.00229 and did not displace DeepFM. In ESCI v2, expansion plus expected gain increased top-ten quality while high-rank irrelevant exposure fell from 0.1529 to 0.1498. The earlier TF-IDF study uses a different comparison.
+
+\sub{Targeting and logged-policy support}
+
+At 20\% capacity on the Criteo Uplift sample, the T-learner achieved uplift 0.003468 versus 0.006609 for the conversion-probability baseline. The uplift model failed to improve that allocation.
+
+For Open Bandit, use the corrected five-fold cross-fitted analysis in the audit below. The doubly robust estimate of marginal reward per observed position was 0.002755149 versus a logged mean of 0.0042. Effective sample size was about 343 out of 10,000. The exploratory interval [0.000820700, 0.004794984] treats rows as independent and fixes fitted nuisance scores. It is neither a paired lift interval nor a full-slate estimate.
+
+\sub{Numerical check}
+
+\mathline{343/10000\approx0.0343,\qquad 0.003468-0.006609=-0.003141}
+
+The first number diagnoses the concentration of position weights. The second is a comparison of two targeting rules. They refer to different datasets, and neither follows from a calibrated probability of a click.
+
+\endgroup
+
+\chaptertitle{03\quad ANALYSIS}{How concentrated are the policy weights?}
+
+For $n$ logged positions let $w_i$ be the nonnegative ratio of target to logging probability for the observed action. A positive target probability requires positive logging support. Define the coefficient of variation using divisor $n$ and assume a positive mean weight.
+
+\sub{Proposition}
+
+The conventional effective sample size is the raw count divided by one plus the squared coefficient of variation of the weights.
+
+\mathline{n_{\rm eff}=\frac{(\sum_iw_i)^2}{\sum_iw_i^2}=\frac{n}{1+\operatorname{CV}(w)^2}.}
+
+\textbf{Derivation.} The second moment of the weights is their variance plus the squared mean. Substitute this expression in the denominator and cancel the squared mean. Cauchy-Schwarz gives an upper bound of $n$ attained with constant weights. Reward heterogeneity, shared slates and model estimation can all change the variance of a doubly robust estimate.
+
+\sub{Sensitivity to assumptions}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.32\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Weight CV & \bfseries\color{Teal} Effective rows & \bfseries\color{Teal} Fraction retained, \% \\
+\midrule
+0 & 10000 & 100 \\
+1 & 5000 & 50 \\
+2 & 2000 & 20 \\
+4 & 588.235294 & 5.882353 \\
+5.306 & 343.010388 & 3.430104 \\
+8 & 153.846154 & 1.538462 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The observed ratio implies a coefficient near 5.31 if the diagnostic uses these weights. This inversion does not supply an effective number of independent users. A policy with no overlap on some actions can look stable on its observed support while the value of the unsupported actions remains unidentified.
+
+\chaptertitle{04\quad VERIFICATION}{Dependence within a group}
+
+\kicker{Audit unit\quad logged recommendation context}
+
+Audit fold membership before recomputing nuisance predictions. For each logged position inspect weight quantiles and zero-support actions, then compare the direct component with the weighted residual correction. Group dependent positions together for any new uncertainty analysis.
+
+\sub{Statistical considerations}
+
+When several observations share the same source, the independent sampling unit can be much larger than a row. For a paired comparison let $S_g$ be the sum of signed differences within group $g$ and $N_g$ the number of eligible rows. The row-weighted target and the equal-group target are
+
+\mathline{\widehat D_r=\frac{\sum_g S_g}{\sum_g N_g},\qquad \widehat D_g=\frac1G\sum_g\frac{S_g}{N_g}.}
+
+The first estimates a change for a typical row. The second gives each source equal influence regardless of its length. When a study specifies one target, the other is a sensitivity analysis. Equal-sized groups make the two estimates coincide.
+
+For a paired cluster bootstrap, sample group identifiers with replacement. Copy all observations of the selected group into both arms with the same multiplicity. Recompute the complete statistic within each draw, including any ratio or class average. A rowwise draw would detach measurements that share circumstances. With only a few independent groups, report individual differences and the result of omitting each group.
+
+\sub{Verification}
+
+Reconcile the ranking and click rows with their module reports. For policy evaluation, the corrected audit supersedes the older summary. Its synthetic known-value check tests estimator behavior only. The logged comparison does not support a policy change.
+
+\chaptertitle{05\quad SOURCES}{Evidence and references}
+
+\sub{reliability-aware-ads-applied-science-framework}
+
+{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+
+\begingroup\small\raggedright
+
+\entry{R1}{\href{https://github.com/ReviveCoding/reliability-aware-ads-applied-science-framework/blob/1ddd4b856a5b0d1e8827a156798edc4e17381d4c/README.md}{Project documentation}}
+
+\entry{R2}{\href{https://github.com/ReviveCoding/reliability-aware-ads-applied-science-framework/blob/1ddd4b856a5b0d1e8827a156798edc4e17381d4c/reports/criteo_click_deepctr_gpu_v2_report.md}{reports/\allowbreak{}criteo\_\allowbreak{}click\_\allowbreak{}deepctr\_\allowbreak{}gpu\_\allowbreak{}v2\_\allowbreak{}report.md}}
+
+\entry{R3}{\href{https://github.com/ReviveCoding/reliability-aware-ads-applied-science-framework/blob/1ddd4b856a5b0d1e8827a156798edc4e17381d4c/reports/esci_abc_reranker_v2_report.md}{reports/\allowbreak{}esci\_\allowbreak{}abc\_\allowbreak{}reranker\_\allowbreak{}v2\_\allowbreak{}report.md}}
+
+\entry{R4}{\href{https://github.com/ReviveCoding/reliability-aware-ads-applied-science-framework/blob/1ddd4b856a5b0d1e8827a156798edc4e17381d4c/reports/criteo_uplift_public_report.md}{reports/\allowbreak{}criteo\_\allowbreak{}uplift\_\allowbreak{}public\_\allowbreak{}report.md}}
+
+\entry{R5}{\href{https://github.com/ReviveCoding/reliability-aware-ads-applied-science-framework/blob/1ddd4b856a5b0d1e8827a156798edc4e17381d4c/reports/ope_correction_audit.md}{reports/\allowbreak{}ope\_\allowbreak{}correction\_\allowbreak{}audit.md}}
+
+\endgroup
+
+\sub{Methods and data}
+
+DeepFM [M1] supplies the interaction model for clicks. ESCI [M2] defines product relevance. Doubly robust evaluation [M3] is used for logged decisions. Criteo Uplift [M4] supplies the distinct allocation benchmark.
+
+\begingroup\small\raggedright
+
+\entry{M1}{\href{https://arxiv.org/abs/1703.04247}{Huifeng Guo et al. (2017). DeepFM: A Factorization-Machine based Neural Network for CTR Prediction. arXiv 1703.04247.}}
+
+\entry{M2}{\href{https://arxiv.org/abs/2206.06588}{Chandan K. Reddy et al. (2022). Shopping Queries Dataset: A Large-Scale ESCI Benchmark for Improving Product Search. arXiv 2206.06588.}}
+
+\entry{M3}{\href{https://arxiv.org/abs/1103.4601}{Miroslav Dudik, John Langford, Lihong Li (2011). Doubly Robust Policy Evaluation and Learning. arXiv 1103.4601.}}
+
+\entry{M4}{\href{https://arxiv.org/abs/2111.10106}{Eustache Diemert et al. (2021). A Large Scale Benchmark for Individual Treatment Effect Prediction and Uplift Modeling. arXiv 2111.10106.}}
+
+\entry{M5}{\href{https://doi.org/10.1214/aos/1176344552}{B. Efron (1979). Bootstrap Methods: Another Look at the Jackknife. Annals of Statistics. 10.1214/aos/1176344552}}
+
+\endgroup
+
+\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+{\small\sffamily\href{https://github.com/ReviveCoding/reliability-aware-ads-applied-science-framework}{ReviveCoding / reliability-aware-ads-applied-science-framework}\par}
+
+\end{document}
