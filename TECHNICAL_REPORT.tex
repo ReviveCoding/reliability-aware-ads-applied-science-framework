@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize reliability-aware-ads-applied-science-framework}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{Which advertising decisions improve on public benchmarks?}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Which advertising decisions improve on public benchmarks?\par}
 
@@ -46,11 +52,11 @@
 
 The experiments separate click prediction, relevance ranking, incremental response and policy evaluation. The same model can order clicks well and still lack evidence for changing who receives an intervention. Each comparison below uses a reference from its own data split.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 The logged recommendation comparison has about 343 effective observations from 10,000 rows under the weight diagnostic. A click or search improvement cannot remedy sparse support for evaluating an action policy.
 
-\sub{Click prediction and search relevance}
+\section{Click prediction and search relevance}
 
 The click model combines the predictions of a logistic reference and a factorization network. The ranking experiment changes the candidate set and orders results by expected gain. Validation determines the model blend. The held-out data measure probability error and rank quality using each benchmark's labels.
 
@@ -65,11 +71,46 @@ Frozen models and allocation policies & Prediction, rank and marginal reward & F
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/reliability-aware-ads-applied-science-framework/tree/1ddd4b856a5b0d1e8827a156798edc4e17381d4c}{\texttt{1ddd4b856a5b}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+
+\section{Separating the four prediction problems}
+
+A click observation supplies a binary outcome for a displayed impression. ESCI gives graded relevance judgments, the randomized uplift sample supplies treatment and outcome, and the logged bandit record contains a chosen item, its propensity and a reward. These four observation schemes identify different quantities. In particular an item can have high click probability among exposed users and almost no incremental response when exposure is assigned.
+
+\subsection{Probability mixtures and the loss calculation}
+
+Let $p$ and $q$ denote logistic and DeepFM probabilities. The validation procedure chooses a mixture before scoring the test observations. For fixed $y\in\{0,1\}$ the negative log likelihood has second derivative $y/p^2+(1-y)/(1-p)^2$ on the interior. It is convex, so
+
+\mathline{\ell(\lambda p+(1-\lambda)q,y)\leq\lambda\ell(p,y)+(1-\lambda)\ell(q,y).}
+
+Averaging preserves the inequality. The right-hand side is bounded below by the better individual mean loss, so convexity alone does not guarantee a win over the stronger model. The measured change of 0.00023 in mean log loss must come from the common predictions. Calibration error and ROC area use different functions of those predictions.
+
+\subsection{What the ESCI ablation holds fixed}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.29\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.14\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.14\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.16\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.12\dimexpr\linewidth-45pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Score & \bfseries\color{Teal} NDCG & \bfseries\color{Teal} Recall & \bfseries\color{Teal} Precision & \bfseries\color{Teal} Irrelevant & \bfseries\color{Teal} Pass \\
+\midrule
+Both, 0.20 penalty & 0.6762 & 0.5739 & 0.8494 & 0.1506 & True \\
+Both & 0.6761 & 0.5742 & 0.8502 & 0.1498 & True \\
+Validation choice & 0.6761 & 0.5742 & 0.8502 & 0.1498 & True \\
+Both, 0.50 penalty & 0.6754 & 0.5749 & 0.8502 & 0.1498 & True \\
+Expected gain & 0.6752 & 0.5758 & 0.8505 & 0.1495 & True \\
+Overreach & 0.6578 & 0.5735 & 0.8473 & 0.1527 & True \\
+Relevance & 0.6563 & 0.5726 & 0.8478 & 0.1522 & True \\
+TF-IDF & 0.6498 & 0.5727 & 0.8471 & 0.1529 & True \\
+Expansion & 0.6534 & 0.5696 & 0.8466 & 0.1534 & False \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+All rows evaluate 1,500 queries. The expansion-plus-expected-gain row uses coefficients 0.2 and 0.8 and matches the selected row. The forced overreach penalty of 0.20 gives a marginally higher printed NDCG. That variant was evaluated as a diagnostic. Replacing the rule after comparing the test rows would consume the evaluation sample. Expansion alone has a higher NDCG than TF-IDF but fails the accompanying condition. An aggregate rank metric cannot enforce an exposure constraint without measuring the exposed items.
+
+\section{Results for the specified comparison}
 
 \begingroup 
 
@@ -104,7 +145,37 @@ The first number diagnoses the concentration of position weights. The second is 
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{How concentrated are the policy weights?}
+
+
+\section{Correcting the logged-policy calculation}
+
+The target is the expected marginal reward averaged over observed positions. For context $x$ including position, let $b$ be the logging probability of the displayed action $a$, $\pi$ the normalized target distribution over the 80 mapped items, $r$ the observed reward and $\hat q$ an out-of-fold outcome model. The corrected doubly robust contribution is
+
+\mathline{\sum_j\pi(j\mid x)\hat q(x,j)+{\pi(a\mid x)\over b(a\mid x)}\{r-\hat q(x,a)\}.}
+
+When $b$ is correct and positive on the support of $\pi$, the conditional expectation of the second term is $\sum_j\pi(j\mid x)(q(x,j)-\hat q(x,j))$. This cancels the direct-model error action by action. Evaluating the direct term solely at the logged item would instead average that term under $b$. Five-fold cross-fitting keeps each logged residual out of the reward model's own training sample.
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47379\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.26311\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.26311\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Quantity & \bfseries\color{Teal} Historical & \bfseries\color{Teal} Corrected \\
+\midrule
+Logged mean & 0.004200 & 0.004200 \\
+IPS & 0.002460 & 0.002460 \\
+Self-normalized IPS & 0.002435 & 0.002435 \\
+Doubly robust & 0.002496 & 0.002755 \\
+DR lower endpoint & 0.001125 & 0.000821 \\
+DR upper endpoint & 0.004317 & 0.004795 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The direct term changes while IPS, self-normalized IPS and effective size remain unchanged. This is consistent with an estimator repair that leaves the policy weights fixed. The effective size of 342.56 is below 1,000 and the maximum weight of 277.78 exceeds 100. The corrected lower endpoint remains below logged reward. All three operating checks still fail.
+
+\subsection{Known-value and deployment interpretations}
+
+In the synthetic calculation with conditional target 0.2768825, the recorded absolute errors were 0.001264 for IPS, 0.002535 for self-normalized IPS and 0.003198 for DR. The ordering on one generated sample is no guarantee about estimator variance under the logged policy. A whole-slate contrast would additionally require information on joint selection and within-slate interference. Averaging position-level estimates does not reconstruct those probabilities.
+
+\section{How concentrated are the policy weights?}
 
 For $n$ logged positions let $w_i$ be the nonnegative ratio of target to logging probability for the observed action. A positive target probability requires positive logging support. Define the coefficient of variation using divisor $n$ and assume a positive mean weight.
 
@@ -134,33 +205,27 @@ The conventional effective sample size is the raw count divided by one plus the 
 
 The observed ratio implies a coefficient near 5.31 if the diagnostic uses these weights. This inversion does not supply an effective number of independent users. A policy with no overlap on some actions can look stable on its observed support while the value of the unsupported actions remains unidentified.
 
-\chaptertitle{04\quad VERIFICATION}{Dependence within a group}
+
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad logged recommendation context}
 
 Audit fold membership before recomputing nuisance predictions. For each logged position inspect weight quantiles and zero-support actions, then compare the direct component with the weighted residual correction. Group dependent positions together for any new uncertainty analysis.
 
-\sub{Statistical considerations}
-
-When several observations share the same source, the independent sampling unit can be much larger than a row. For a paired comparison let $S_g$ be the sum of signed differences within group $g$ and $N_g$ the number of eligible rows. The row-weighted target and the equal-group target are
-
-\mathline{\widehat D_r=\frac{\sum_g S_g}{\sum_g N_g},\qquad \widehat D_g=\frac1G\sum_g\frac{S_g}{N_g}.}
-
-The first estimates a change for a typical row. The second gives each source equal influence regardless of its length. When a study specifies one target, the other is a sensitivity analysis. Equal-sized groups make the two estimates coincide.
-
-For a paired cluster bootstrap, sample group identifiers with replacement. Copy all observations of the selected group into both arms with the same multiplicity. Recompute the complete statistic within each draw, including any ratio or class average. A rowwise draw would detach measurements that share circumstances. With only a few independent groups, report individual differences and the result of omitting each group.
-
 \sub{Verification}
 
 Reconcile the ranking and click rows with their module reports. For policy evaluation, the corrected audit supersedes the older summary. Its synthetic known-value check tests estimator behavior only. The logged comparison does not support a policy change.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{reliability-aware-ads-applied-science-framework}
 
-{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/reliability-aware-ads-applied-science-framework/blob/1ddd4b856a5b0d1e8827a156798edc4e17381d4c/README.md}{Project documentation}}
 
@@ -172,13 +237,29 @@ Reconcile the ranking and click rows with their module reports. For policy evalu
 
 \entry{R5}{\href{https://github.com/ReviveCoding/reliability-aware-ads-applied-science-framework/blob/1ddd4b856a5b0d1e8827a156798edc4e17381d4c/reports/ope_correction_audit.md}{reports/\allowbreak{}ope\_\allowbreak{}correction\_\allowbreak{}audit.md}}
 
+
+
+\entry{E1}{\href{https://github.com/ReviveCoding/reliability-aware-ads-applied-science-framework/blob/1ddd4b856a5b0d1e8827a156798edc4e17381d4c/reports/final_model_evidence_summary.md}{reports/\allowbreak{}final\_\allowbreak{}model\_\allowbreak{}evidence\_\allowbreak{}summary.md}}
+
+\entry{E2}{\href{https://github.com/ReviveCoding/reliability-aware-ads-applied-science-framework/blob/1ddd4b856a5b0d1e8827a156798edc4e17381d4c/docs/RELEASE_DECISION.md}{docs/\allowbreak{}RELEASE\_\allowbreak{}DECISION.md}}
+
+\entry{E3}{\href{https://github.com/ReviveCoding/reliability-aware-ads-applied-science-framework/blob/1ddd4b856a5b0d1e8827a156798edc4e17381d4c/outputs/esci_abc_reranker_v2_ablation_table.csv}{outputs/\allowbreak{}esci\_\allowbreak{}abc\_\allowbreak{}reranker\_\allowbreak{}v2\_\allowbreak{}ablation\_\allowbreak{}table.csv}}
+
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 DeepFM [M1] supplies the interaction model for clicks. ESCI [M2] defines product relevance. Doubly robust evaluation [M3] is used for logged decisions. Criteo Uplift [M4] supplies the distinct allocation benchmark.
 
+
+
+\textsf{\color{Teal}[S1]} The bandit reference describes how logging probabilities enter evaluation. The corrected audit identifies the estimator and action mapping used here.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://arxiv.org/abs/1703.04247}{Huifeng Guo et al. (2017). DeepFM: A Factorization-Machine based Neural Network for CTR Prediction. arXiv 1703.04247.}}
 
@@ -190,9 +271,15 @@ DeepFM [M1] supplies the interaction model for clicks. ESCI [M2] defines product
 
 \entry{M5}{\href{https://doi.org/10.1214/aos/1176344552}{B. Efron (1979). Bootstrap Methods: Another Look at the Jackknife. Annals of Statistics. 10.1214/aos/1176344552}}
 
+
+
+\entry{S1}{\href{https://arxiv.org/abs/2008.07146}{Yuta Saito et al. Open Bandit Dataset and Pipeline. Towards realistic and reproducible off-policy evaluation. NeurIPS, 2021.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/reliability-aware-ads-applied-science-framework}{ReviveCoding / reliability-aware-ads-applied-science-framework}\par}
 
